@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Flock Clock
 // @namespace    https://playstature.com/
-// @version      1.13.3
+// @version      1.13.4
 // @description  Flock Clock with subscription-gated organisation and optional war tracking.
 // @match        https://playstature.com/*
 // @grant        GM_xmlhttpRequest
@@ -874,17 +874,17 @@
 
     const style = document.createElement('style');
     style.textContent = `
-      #flock-watch{position:fixed;z-index:999999;top:80px;left:20px;width:420px;height:560px;min-width:310px;min-height:300px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);background:radial-gradient(ellipse at 12% 0%,#304432 0,transparent 40%),linear-gradient(180deg,#171d19 0,#202a22 100%);color:#f0f5ed;border:1px solid #465849;border-radius:18px;box-shadow:0 12px 30px #080d0980;font:13px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:none;flex-direction:column;overflow:hidden;box-sizing:border-box}
+      #flock-watch{--fw-bg:#171d19;--fw-panel:#222b24;--fw-line:#465849;--fw-muted:#d0dacb;--fw-text:#f0f5ed;--fw-green:#b6e0ad;position:fixed;z-index:999999;top:80px;left:20px;width:420px;height:560px;min-width:310px;min-height:300px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);background:radial-gradient(ellipse at 12% 0%,#304432 0,transparent 40%),linear-gradient(180deg,#171d19 0,#202a22 100%);color:var(--fw-text);border:1px solid var(--fw-line);border-radius:18px;box-shadow:0 12px 30px #080d0980;font:13px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:none;flex-direction:column;overflow:hidden;box-sizing:border-box}
       #flock-watch *{box-sizing:border-box}#flock-watch.fw-open{display:flex}
       #flock-watch .fw-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(34,43,36,.96);border-bottom:1px solid #465849;cursor:move;user-select:none;flex:0 0 auto}
-      #flock-watch .fw-title{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#f5f8f2}#flock-watch .fw-header-buttons{display:flex;gap:7px}
+      #flock-watch .fw-brand{display:flex;flex-direction:column;gap:1px}#flock-watch .fw-eyebrow{font-size:9px;font-weight:850;letter-spacing:.13em;color:#c5e5b9}#flock-watch .fw-title{font-size:17px;font-weight:850;letter-spacing:-.035em;color:#f5f8f2;line-height:1.2}#flock-watch .fw-header-buttons{display:flex;gap:7px}
       #flock-watch button{border:1px solid #607363;border-radius:10px;padding:8px 11px;color:#f0f5ed;font:inherit;font-size:12px;background:#303d32;cursor:pointer;font-weight:700;transition:background .15s,border-color .15s,transform .15s}
       #flock-watch button:hover{background:#3a4b3b;border-color:#789477}#flock-watch button:active{transform:translateY(1px)}#flock-watch button:disabled{opacity:.55;cursor:wait}
       #flock-watch .fw-tabs{display:flex;gap:7px;padding:11px 12px 0;flex:0 0 auto;border-bottom:1px solid #465849}
       #flock-watch .fw-tab{flex:1;background:transparent;border-color:transparent;color:#d0dacb;padding:9px 10px;border-radius:10px 10px 0 0}
       #flock-watch .fw-tab.active{background:#354a36;border-color:#789477;color:#f0f8ec}
       #flock-watch .fw-content{flex:1;min-height:0;padding:12px;overflow:auto;scrollbar-color:#607363 #19221b}
-      #flock-watch .fw-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name time" "detail detail";align-items:center;column-gap:10px;row-gap:3px;border:1px solid #465849;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#29352b,#202a22)}
+      #flock-watch .fw-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name time" "detail detail";align-items:center;column-gap:10px;row-gap:3px;border:1px solid var(--fw-line);border-radius:13px;padding:11px 13px;margin-bottom:8px;background:linear-gradient(145deg,#29352b,#202a22);box-shadow:0 5px 14px #080d0930}
       #flock-watch .fw-card-title{grid-area:name;min-width:0;font-size:13px;font-weight:750;line-height:1.3;margin:0;color:#f0f5ed;overflow-wrap:anywhere}
       #flock-watch .fw-time{grid-area:time;font-size:15px;line-height:1.2;font-weight:800;text-align:right;white-space:nowrap;color:#c1e6b8}
       #flock-watch .fw-subtitle{grid-area:detail;font-size:11px;color:#d0dacb;margin:0;line-height:1.4}
@@ -892,14 +892,23 @@
       #flock-watch .fw-empty{padding:20px 12px;text-align:center;color:#d0dacb;font-size:13px;line-height:1.55;border:1px dashed #607363;border-radius:12px;background:#19221b80}
       #flock-watch .fw-error{white-space:pre-wrap;overflow-wrap:anywhere;background:#422b28;border:1px solid #a56a5e;border-radius:10px;padding:10px;color:#ffcbc1;font-size:12px}
       #flock-watch .fw-footer{padding:8px 12px;background:#19221b;color:#d0dacb;border-top:1px solid #465849;font-size:10px;display:flex;justify-content:space-between;gap:8px;flex:0 0 auto}
-      #flock-watch .fw-completed{border-color:#e34c58;background:#482b30;cursor:pointer;animation:fwPulse .5s infinite alternate}
-      #flock-watch .fw-return-alert{border-color:#e34c58;background:#482b30;cursor:pointer;animation:fwPulse .5s infinite alternate}
+      #flock-watch .fw-personal-alert{border-color:#55a66a;background:#203b29;cursor:pointer;animation:fwPersonalPulse .65s infinite alternate}
+      #flock-watch .fw-organisation-alert{border-color:#4b9dff;background:#1e344b;cursor:pointer;animation:fwOrganisationPulse .65s infinite alternate}
+      #flock-watch .fw-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;margin:0 0 10px;border:1px solid var(--fw-line);border-radius:11px;background:rgba(34,43,36,.88)}
+      #flock-watch .fw-summary-label{font-size:11px;color:var(--fw-muted);font-weight:700}#flock-watch .fw-summary-value{font-size:12px;color:var(--fw-green);font-weight:850}
+      #flock-watch .fw-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+      #flock-watch .fw-metric-card{min-width:0;padding:10px 12px;border:1px solid var(--fw-line);border-radius:12px;background:linear-gradient(145deg,#29352b,#202a22)}
+      #flock-watch .fw-metric-label{font-size:10px;color:var(--fw-muted);text-transform:uppercase;letter-spacing:.07em;font-weight:800;overflow-wrap:anywhere}
+      #flock-watch .fw-metric-value{font-size:17px;color:#c1e6b8;font-weight:850;margin-top:3px;overflow-wrap:anywhere}
+      #flock-watch .fw-return-alert{border-color:#e34c58;background:#482b30;cursor:pointer;animation:fwReturnPulse .5s infinite alternate}
       #flock-watch .fw-trial-card{border:1px solid #789477;background:linear-gradient(145deg,#293b2c,#202a22);border-radius:12px;padding:12px;margin-bottom:9px}
       #flock-watch .fw-trial-heading{font-size:13px;font-weight:800;margin-bottom:4px;color:#f1f7ed}
       #flock-watch .fw-trial-time{font-size:17px;font-weight:800;margin:5px 0;color:#c1e6b8}
       #flock-watch .fw-trial-button{width:100%;margin-top:8px;padding:9px 12px;background:#628d65;border-color:#8bb68b;color:white}
       #flock-watch .fw-trial-button:hover{background:#79a77b}
-      @keyframes fwPulse{from{background:#482b30;box-shadow:0 0 2px #e34c58}to{background:#8c2732;box-shadow:0 0 12px #f34}}
+      @keyframes fwPersonalPulse{from{background:#203b29;box-shadow:0 0 2px #55a66a}to{background:#285b37;box-shadow:0 0 12px #55c878}}
+      @keyframes fwOrganisationPulse{from{background:#1e344b;box-shadow:0 0 2px #4b9dff}to{background:#20558a;box-shadow:0 0 12px #4b9dff}}
+      @keyframes fwReturnPulse{from{background:#482b30;box-shadow:0 0 2px #e34c58}to{background:#8c2732;box-shadow:0 0 12px #f34}}
       #flock-watch .fw-hidden{display:none!important}#flock-watch .fw-settings{padding:12px;overflow:auto;flex:1;min-height:0;scrollbar-color:#607363 #19221b}
       #flock-watch .fw-settings-group{border:1px solid #465849;border-radius:14px;padding:12px;margin:0 0 10px;background:rgba(34,43,36,.88)}
       #flock-watch .fw-settings-group-title{font-size:13px;font-weight:800;margin-bottom:6px;color:#f1f7ed}
@@ -928,7 +937,10 @@
     panel.style.height = GM_getValue(STORE.height, 560) + 'px';
 
     header = el('div', 'fw-header');
-    header.appendChild(el('div', 'fw-title', '🐑 Flock Clock'));
+    const brand = el('div', 'fw-brand');
+    brand.append(el('div', 'fw-eyebrow', 'FLOCK CLOCK · THE FLOCKHOUSE'));
+    brand.append(el('div', 'fw-title', 'Flock Clock'));
+    header.appendChild(brand);
     const headerButtons = el('div', 'fw-header-buttons');
     settingsButton = el('button', '', '⚙');
     minimizeButton = el('button', '', '−');
@@ -1129,6 +1141,12 @@
             content.append(el('div', 'fw-empty', 'No active personal timers found.'));
             return;
         }
+        const readyCount = personalTimers.filter(timer => timer.seconds <= 0).length;
+        const summary = el('div', 'fw-summary');
+        summary.append(el('span', 'fw-summary-label', personalTimers.length + ' active timer' + (personalTimers.length === 1 ? '' : 's')));
+        summary.append(el('span', 'fw-summary-value', readyCount + ' ready'));
+        content.append(summary);
+        content.append(el('div', 'fw-section-title', 'Personal activity'));
         personalTimers.forEach(timer => {
             const card = el('div', 'fw-card');
             card.append(el('div', 'fw-card-title', timer.name));
@@ -1140,7 +1158,7 @@
                 timer.activity.charAt(0).toUpperCase() + timer.activity.slice(1)));
             const key = 'personal:' + timer.activity;
             if (timer.seconds <= 0 && !acknowledged[key]) {
-                card.classList.add('fw-completed');
+                card.classList.add('fw-personal-alert');
                 card.addEventListener('click', () => {
                     acknowledged[key] = { at:Date.now(), kind:'personal', activity:timer.activity,
                         companionTrainedAt:timer.companionTrainedAt || null };
@@ -1208,7 +1226,7 @@
             card.append(el('div', 'fw-subtitle', job.completed ? 'Completed job — tap to open organisation Heists' : job.status));
             const key = 'org:' + job.name;
             if (job.completed && !acknowledged[key] && organisationId) {
-                card.classList.add('fw-completed');
+                card.classList.add('fw-organisation-alert');
                 card.addEventListener('click', () => {
                     acknowledged[key] = { at:Date.now(), kind:'organisation', name:job.name };
                     GM_setValue(STORE.acknowledged, acknowledged); updateLauncherFlash();
@@ -1223,10 +1241,10 @@
             const card = el('div', 'fw-card');
             card.append(el('div', 'fw-card-title', op.name));
             card.append(el('div', 'fw-time', op.ready ? 'READY' : op.seconds !== null ? formatTime(op.seconds) : 'Timer unavailable'));
-            card.append(el('div', 'fw-subtitle', op.ready ? 'Available to run' : 'Organisation operation'));
+            card.append(el('div', 'fw-subtitle', op.ready ? 'Ready to launch' : (op.reward ? 'Reward · ' + op.reward : 'Operation cooldown')));
             const key = operationAckKey(op);
             if (op.ready && !acknowledged[key]) {
-                card.classList.add('fw-completed');
+                card.classList.add('fw-organisation-alert');
                 card.addEventListener('click', () => {
                     acknowledged[key] = { at:Date.now(), kind:'operation', operationKey:op.key };
                     GM_setValue(STORE.acknowledged, acknowledged); updateLauncherFlash();
@@ -1284,10 +1302,12 @@
             content.append(card);
         }
         const metrics = payload.statistics || payload.stats || {};
-        Object.entries(metrics).slice(0, 12).forEach(([key, value]) => {
+        const metricGrid = el('div', 'fw-metric-grid');
+        Object.entries(metrics).slice(0, 8).forEach(([key, value]) => {
             if (value === null || typeof value === 'object') return;
-            const card = el('div', 'fw-card'); card.append(el('div', 'fw-card-title', key.replace(/([A-Z])/g, ' $1'))); card.append(el('div', 'fw-time', String(value))); content.append(card);
+            const card = el('div', 'fw-metric-card'); card.append(el('div', 'fw-metric-label', key.replace(/([A-Z])/g, ' $1'))); card.append(el('div', 'fw-metric-value', String(value))); metricGrid.append(card);
         });
+        if (metricGrid.childElementCount) content.append(metricGrid);
         const refresh = el('button', '', 'Refresh Wars'); refresh.addEventListener('click', async () => { refresh.disabled = true; await refreshWars(); render(); }); content.append(refresh);
         if (warsAccess.canManageWars) { const manage = el('button', '', 'Manage Wars settings'); manage.style.marginLeft = '6px'; manage.addEventListener('click', () => window.open(BACKEND_URL + '/admin/organisation', '_blank')); content.append(manage); }
     }
