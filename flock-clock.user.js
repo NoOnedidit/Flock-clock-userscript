@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Flock Clock
 // @namespace    https://playstature.com/
-// @version      1.13.4
+// @version      1.13.5
 // @description  Flock Clock with subscription-gated organisation and optional war tracking.
 // @match        https://playstature.com/*
 // @grant        GM_xmlhttpRequest
@@ -1405,7 +1405,7 @@
 
         settingsPanel.append(el('div', 'fw-section-title', 'Appearance'));
         const colorRow = el('div', 'fw-setting-row');
-        colorRow.append(el('label', '', 'Background colour'));
+        colorRow.append(el('label', '', 'Theme colour'));
         const colorInput = el('input'); colorInput.type = 'color';
         colorInput.value = GM_getValue(STORE.background, '#222b24');
         colorInput.addEventListener('input', () => { GM_setValue(STORE.background, colorInput.value); applyWindowAppearance(); });
@@ -1422,7 +1422,7 @@
             GM_setValue(STORE.opacity, Number(opacityInput.value)); applyWindowAppearance();
         });
         opacityControl.append(opacityInput, opacityValue); opacityRow.append(opacityControl); settingsPanel.append(opacityRow);
-        settingsPanel.append(el('div', 'fw-setting-note', 'Your appearance choices are saved automatically.'));
+        settingsPanel.append(el('div', 'fw-setting-note', 'Choose any theme colour with the colour wheel. Your choice is saved automatically.'));
 
         settingsPanel.append(el('div', 'fw-section-title', 'Account access'));
         const accountStatus = el('div', 'fw-access-status', subscriptionStatus);
